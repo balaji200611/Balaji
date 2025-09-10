@@ -1,0 +1,2431 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Multi Tools App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        * { box-sizing: border-box; }
+        
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #667eea 100%);
+            overflow-x: hidden;
+        }
+        
+        .main-container {
+            background: linear-gradient(135deg, rgba(30, 60, 114, 0.9) 0%, rgba(42, 82, 152, 0.9) 50%, rgba(102, 126, 234, 0.9) 100%);
+            backdrop-filter: blur(20px);
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        .main-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="2" fill="rgba(255,255,255,0.1)"/><circle cx="80" cy="40" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="40" cy="80" r="1.5" fill="rgba(255,255,255,0.1)"/><circle cx="90" cy="90" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="10" cy="60" r="1" fill="rgba(255,255,255,0.1)"/></svg>') repeat;
+            pointer-events: none;
+        }
+        
+        .glass-card { 
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .category-nav {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .category-nav::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .category-nav:hover::before {
+            left: 100%;
+        }
+        
+        .category-nav:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .active-category { 
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            box-shadow: 0 8px 25px rgba(238, 90, 36, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .tool-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .tool-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.5s;
+        }
+        
+        .tool-btn:hover::before {
+            left: 100%;
+        }
+        
+        .tool-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-1px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .active-tool { 
+            background: linear-gradient(135deg, #4ecdc4, #44a08d);
+            color: white;
+            box-shadow: 0 5px 15px rgba(68, 160, 141, 0.3);
+            transform: translateY(-1px);
+        }
+        
+        .content-card {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+        }
+        
+        .input-field {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        
+        .input-field:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.4);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+            outline: none;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #56ab2f, #a8e6cf);
+            border: none;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(86, 171, 47, 0.3);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #ff416c, #ff4b2b);
+            border: none;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 65, 108, 0.3);
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, #f7971e, #ffd200);
+            border: none;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-warning:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(247, 151, 30, 0.3);
+        }
+        
+        .analog-clock { 
+            width: 220px; 
+            height: 220px; 
+            border: 6px solid rgba(255, 255, 255, 0.8); 
+            border-radius: 50%; 
+            position: relative; 
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1), inset 0 0 20px rgba(255, 255, 255, 0.1);
+        }
+        
+        .hand { 
+            position: absolute; 
+            background: white; 
+            transform-origin: bottom center;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .hour-hand { width: 6px; height: 70px; top: 40px; left: 107px; }
+        .minute-hand { width: 4px; height: 90px; top: 20px; left: 108px; }
+        .second-hand { width: 2px; height: 100px; top: 10px; left: 109px; background: #ff4757; }
+        .center-dot { 
+            width: 16px; 
+            height: 16px; 
+            background: #ff4757; 
+            border-radius: 50%; 
+            position: absolute; 
+            top: 102px; 
+            left: 102px;
+            box-shadow: 0 2px 10px rgba(255, 71, 87, 0.3);
+        }
+        
+        .tower-block { 
+            width: 80px; 
+            height: 20px; 
+            margin: 2px auto; 
+            transition: all 0.3s ease;
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .moving-block { 
+            animation: moveBlock 2s linear infinite;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        @keyframes moveBlock { 
+            0%, 100% { transform: translateX(-100px); } 
+            50% { transform: translateX(100px); } 
+        }
+        
+        .floating-animation {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .result-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .result-card:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        .game-cell {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .game-cell:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+        
+        .scroll-smooth {
+            scroll-behavior: smooth;
+        }
+        
+        .text-glow {
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+        }
+    </style>
+</head>
+<body class="scroll-smooth">
+    <div class="main-container">
+        <div class="container mx-auto px-4 py-8 relative z-10">
+        <!-- Header -->
+        <div class="text-center mb-8 floating-animation">
+            <h1 class="text-5xl font-bold text-white mb-4 text-glow">🛠️ Ultimate Multi Tools</h1>
+            <p class="text-xl text-white/90 font-light">Your complete digital utility toolkit</p>
+            <div class="w-24 h-1 bg-gradient-to-r from-transparent via-white to-transparent mx-auto mt-4 rounded-full"></div>
+        </div>
+
+        <!-- Category Navigation -->
+        <div class="flex flex-wrap justify-center gap-3 mb-8">
+            <button onclick="showCategory('datetime')" class="category-nav px-6 py-3 rounded-2xl text-white font-medium text-sm shadow-lg">
+                📅 Date & Time
+            </button>
+            <button onclick="showCategory('calculation')" class="category-nav px-6 py-3 rounded-2xl text-white font-medium text-sm shadow-lg">
+                🧮 Calculations
+            </button>
+            <button onclick="showCategory('essential')" class="category-nav px-6 py-3 rounded-2xl text-white font-medium text-sm shadow-lg">
+                ⚡ Essential
+            </button>
+            <button onclick="showCategory('common')" class="category-nav px-6 py-3 rounded-2xl text-white font-medium text-sm shadow-lg">
+                🧭 Common
+            </button>
+            <button onclick="showCategory('text')" class="category-nav px-6 py-3 rounded-2xl text-white font-medium text-sm shadow-lg">
+                📝 Text
+            </button>
+            <button onclick="showCategory('media')" class="category-nav px-6 py-3 rounded-2xl text-white font-medium text-sm shadow-lg">
+                🎨 Media
+            </button>
+            <button onclick="showCategory('games')" class="category-nav px-6 py-3 rounded-2xl text-white font-medium text-sm shadow-lg">
+                🎮 Games
+            </button>
+        </div>
+
+        <!-- Tool Display Area -->
+        <div class="max-w-6xl mx-auto">
+            <!-- Date & Time Category -->
+            <div id="datetime" class="category-container">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+                    <button onclick="showTool('analogclock')" class="tool-btn px-4 py-3 rounded-xl text-white font-medium text-sm shadow-md">⏰ Analog Clock</button>
+                    <button onclick="showTool('digitalclock')" class="tool-btn px-4 py-3 rounded-xl text-white font-medium text-sm shadow-md">🕐 Digital Clock</button>
+                    <button onclick="showTool('calendar')" class="tool-btn px-4 py-3 rounded-xl text-white font-medium text-sm shadow-md">📅 Calendar</button>
+                    <button onclick="showTool('stopwatch')" class="tool-btn px-4 py-3 rounded-xl text-white font-medium text-sm shadow-md">⏱️ Stopwatch</button>
+                </div>
+
+                <div class="content-card p-8">
+                    <!-- Analog Clock -->
+                    <div id="analogclock" class="tool-content">
+                        <h2 class="text-2xl font-bold text-white mb-4 text-center">⏰ Analog Clock</h2>
+                        <div class="analog-clock">
+                            <div class="hand hour-hand" id="hourHand"></div>
+                            <div class="hand minute-hand" id="minuteHand"></div>
+                            <div class="hand second-hand" id="secondHand"></div>
+                            <div class="center-dot"></div>
+                        </div>
+                        <div class="text-center mt-4">
+                            <div class="text-white text-xl" id="analogTime"></div>
+                        </div>
+                    </div>
+
+                    <!-- Digital Clock -->
+                    <div id="digitalclock" class="tool-content hidden">
+                        <h2 class="text-2xl font-bold text-white mb-4 text-center">🕐 Digital Clock</h2>
+                        <div class="text-center">
+                            <div class="text-6xl font-bold text-white mb-4" id="digitalTime"></div>
+                            <div class="text-2xl text-white/80" id="digitalDate"></div>
+                        </div>
+                    </div>
+
+                    <!-- Calendar -->
+                    <div id="calendar" class="tool-content hidden">
+                        <h2 class="text-2xl font-bold text-white mb-4 text-center">📅 Calendar</h2>
+                        <div class="bg-white rounded-lg p-4">
+                            <div class="flex justify-between items-center mb-4">
+                                <button onclick="previousMonth()" class="px-3 py-1 bg-blue-500 text-white rounded">←</button>
+                                <h3 class="text-xl font-bold" id="calendarMonth"></h3>
+                                <button onclick="nextMonth()" class="px-3 py-1 bg-blue-500 text-white rounded">→</button>
+                            </div>
+                            <div class="grid grid-cols-7 gap-1 text-center">
+                                <div class="font-bold p-2">Sun</div>
+                                <div class="font-bold p-2">Mon</div>
+                                <div class="font-bold p-2">Tue</div>
+                                <div class="font-bold p-2">Wed</div>
+                                <div class="font-bold p-2">Thu</div>
+                                <div class="font-bold p-2">Fri</div>
+                                <div class="font-bold p-2">Sat</div>
+                                <div id="calendarDays"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stopwatch -->
+                    <div id="stopwatch" class="tool-content hidden">
+                        <h2 class="text-2xl font-bold text-white mb-4 text-center">⏱️ Stopwatch</h2>
+                        <div class="text-center">
+                            <div class="text-6xl font-bold text-white mb-6" id="stopwatchDisplay">00:00:00</div>
+                            <div class="flex gap-4 justify-center">
+                                <button onclick="startStopwatch()" class="bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-lg font-semibold">Start</button>
+                                <button onclick="pauseStopwatch()" class="bg-yellow-500 hover:bg-yellow-600 text-white px-6 py-3 rounded-lg font-semibold">Pause</button>
+                                <button onclick="resetStopwatch()" class="bg-red-500 hover:bg-red-600 text-white px-6 py-3 rounded-lg font-semibold">Reset</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calculation Category -->
+            <div id="calculation" class="category-container hidden">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-2 mb-4">
+                    <button onclick="showTool('calculator')" class="tool-btn px-3 py-2 rounded-lg text-white bg-white/20 hover:bg-white/30 transition-all text-sm">🧮 Calculator</button>
+                    <button onclick="showTool('bmi')" class="tool-btn px-3 py-2 rounded-lg text-white bg-white/20 hover:bg-white/30 transition-all text-sm">⚖️ BMI</button>
+                    <button onclick="showTool('age')" class="tool-btn px-3 py-2 rounded-lg text-white bg-white/20 hover:bg-white/30 transition-all text-sm">🎂 Age</button>
+                    <button onclick="showTool('discount')" class="tool-btn px-3 py-2 rounded-lg text-white bg-white/20 hover:bg-white/30 transition-all text-sm">💰 Discount</button>
+                    <button onclick="showTool('interest')" class="tool-btn px-3 py-2 rounded-lg text-white bg-white/20 hover:bg-white/30 transition-all text-sm">📈 Interest</button>
+                    <button onclick="showTool('fuel')" class="tool-btn px-3 py-2 rounded-lg text-white bg-white/20 hover:bg-white/30 transition-all text-sm">⛽ Fuel</button>
+                    <button onclick="showTool('mileage')" class="tool-btn px-3 py-2 rounded-lg text-white bg-white/20 hover:bg-white/30 transition-all text-sm">🚗 Mileage</button>
+                    <button onclick="showTool('chart')" class="tool-btn px-3 py-2 rounded-lg text-white bg-white/20 hover:bg-white/30 transition-all text-sm">📊 Chart</button>
+                </div>
+
+                <div class="content-card p-8">
+                    <!-- Calculator -->
+                    <div id="calculator" class="tool-content">
+                        <h2 class="text-2xl font-bold text-white mb-4 text-center">🧮 Calculator</h2>
+                        <div class="bg-black/30 rounded-lg p-4 mb-4">
+                            <input type="text" id="calc-display" class="w-full bg-transparent text-white text-right text-2xl outline-none" readonly value="0">
+                        </div>
+                        <div class="grid grid-cols-4 gap-3">
+                            <button onclick="clearCalc()" class="calc-btn bg-red-500 hover:bg-red-600 text-white p-4 rounded-lg font-semibold">C</button>
+                            <button onclick="deleteLast()" class="calc-btn bg-orange-500 hover:bg-orange-600 text-white p-4 rounded-lg font-semibold">⌫</button>
+                            <button onclick="appendToCalc('/')" class="calc-btn bg-blue-500 hover:bg-blue-600 text-white p-4 rounded-lg font-semibold">÷</button>
+                            <button onclick="appendToCalc('*')" class="calc-btn bg-blue-500 hover:bg-blue-600 text-white p-4 rounded-lg font-semibold">×</button>
+                            
+                            <button onclick="appendToCalc('7')" class="calc-btn bg-gray-600 hover:bg-gray-700 text-white p-4 rounded-lg font-semibold">7</button>
+                            <button onclick="appendToCalc('8')" class="calc-btn bg-gray-600 hover:bg-gray-700 text-white p-4 rounded-lg font-semibold">8</button>
+                            <button onclick="appendToCalc('9')" class="calc-btn bg-gray-600 hover:bg-gray-700 text-white p-4 rounded-lg font-semibold">9</button>
+                            <button onclick="appendToCalc('-')" class="calc-btn bg-blue-500 hover:bg-blue-600 text-white p-4 rounded-lg font-semibold">-</button>
+                            
+                            <button onclick="appendToCalc('4')" class="calc-btn bg-gray-600 hover:bg-gray-700 text-white p-4 rounded-lg font-semibold">4</button>
+                            <button onclick="appendToCalc('5')" class="calc-btn bg-gray-600 hover:bg-gray-700 text-white p-4 rounded-lg font-semibold">5</button>
+                            <button onclick="appendToCalc('6')" class="calc-btn bg-gray-600 hover:bg-gray-700 text-white p-4 rounded-lg font-semibold">6</button>
+                            <button onclick="appendToCalc('+')" class="calc-btn bg-blue-500 hover:bg-blue-600 text-white p-4 rounded-lg font-semibold">+</button>
+                            
+                            <button onclick="appendToCalc('1')" class="calc-btn bg-gray-600 hover:bg-gray-700 text-white p-4 rounded-lg font-semibold">1</button>
+                            <button onclick="appendToCalc('2')" class="calc-btn bg-gray-600 hover:bg-gray-700 text-white p-4 rounded-lg font-semibold">2</button>
+                            <button onclick="appendToCalc('3')" class="calc-btn bg-gray-600 hover:bg-gray-700 text-white p-4 rounded-lg font-semibold">3</button>
+                            <button onclick="calculateResult()" class="calc-btn bg-green-500 hover:bg-green-600 text-white p-4 rounded-lg font-semibold row-span-2">=</button>
+                            
+                            <button onclick="appendToCalc('0')" class="calc-btn bg-gray-600 hover:bg-gray-700 text-white p-4 rounded-lg font-semibold col-span-2">0</button>
+                            <button onclick="appendToCalc('.')" class="calc-btn bg-gray-600 hover:bg-gray-700 text-white p-4 rounded-lg font-semibold">.</button>
+                        </div>
+                    </div>
+
+                    <!-- BMI Calculator -->
+                    <div id="bmi" class="tool-content hidden">
+                        <h2 class="text-2xl font-bold text-white mb-4 text-center">⚖️ BMI Calculator</h2>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-white mb-2">Height (cm):</label>
+                                <input type="number" id="height" class="input-field w-full p-4 rounded-xl text-white placeholder-white/60" placeholder="Enter height">
+                            </div>
+                            <div>
+                                <label class="block text-white mb-2">Weight (kg):</label>
+                                <input type="number" id="weight" class="w-full p-3 rounded-lg bg-black/30 text-white border border-white/20" placeholder="Enter weight">
+                            </div>
+                            <button onclick="calculateBMI()" class="btn-success w-full text-white p-4 rounded-xl font-semibold shadow-lg">Calculate BMI</button>
+                            <div id="bmiResult" class="text-center text-white text-xl"></div>
+                        </div>
+                    </div>
+
+                    <!-- Age Calculator -->
+                    <div id="age" class="tool-content hidden">
+                        <h2 class="text-2xl font-bold text-white mb-4 text-center">🎂 Age Calculator</h2>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-white mb-2">Birth Date:</label>
+                                <input type="date" id="birthDate" class="w-full p-3 rounded-lg bg-black/30 text-white border border-white/20">
+                            </div>
+                            <button onclick="calculateAge()" class="w-full bg-green-500 hover:bg-green-600 text-white p-3 rounded-lg font-semibold">Calculate Age</button>
+                            <div id="ageResult" class="text-center text-white text-xl"></div>
+                        </div>
+                    </div>
+
+                    <!-- Discount Calculator -->
+                    <div id="discount" class="tool-content hidden">
+                        <h2 class="text-2xl font-bold text-white mb-4 text-center">💰 Discount Calculator</h2>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-white mb-2">Original Price:</label>
+                                <input type="number" id="originalPrice" class="w-full p-3 rounded-lg bg-black/30 text-white border border-white/20" placeholder="Enter original price">
+                            </div>
+                            <div>
+                                <label class="block text-white mb-2">Discount (%):</label>
+                                <input type="number" id="discountPercent" class="w-full p-3 rounded-lg bg-black/30 text-white border border-white/20" placeholder="Enter discount percentage">
+                            </div>
+                            <button onclick="calculateDiscount()" class="w-full bg-green-500 hover:bg-green-600 text-white p-3 rounded-lg font-semibold">Calculate Discount</button>
+                            <div id="discountResult" class="text-center text-white text-xl"></div>
+                        </div>
+                    </div>
+
+                    <!-- Interest Calculator -->
+                    <div id="interest" class="tool-content hidden">
+                        <h2 class="text-2xl font-bold text-white mb-4 text-center">📈 Interest Calculator</h2>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-white mb-2">Principal Amount:</label>
+                                <input type="number" id="principal" class="w-full p-3 rounded-lg bg-black/30 text-white border border-white/20" placeholder="Enter principal amount">
+                            </div>
+                            <div>
+                                <label class="block text-white mb-2">Interest Rate (%):</label>
+                                <input type="number" id="rate" class="w-full p-3 rounded-lg bg-black/30 text-white border border-white/20" placeholder="Enter interest rate">
+                            </div>
+                            <div>
+                                <label class="block text-white mb-2">Time (years):</label>
+                                <input type="number" id="time" class="w-full p-3 rounded-lg bg-black/30 text-white border border-white/20" placeholder="Enter time in years">
+                            </div>
+                            <button onclick="calculateInterest()" class="w-full bg-green-500 hover:bg-green-600 text-white p-3 rounded-lg font-semibold">Calculate Interest</button>
+                            <div id="interestResult" class="text-center text-white text-xl"></div>
+                        </div>
+                    </div>
+
+                    <!-- Fuel Calculator -->
+                    <div id="fuel" class="tool-content hidden">
+                        <h2 class="text-2xl font-bold text-white mb-4 text-center">⛽ Fuel Calculator</h2>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-white mb-2">Distance (km):</label>
+                                <input type="number" id="distance" class="w-full p-3 rounded-lg bg-black/30 text-white border border-white/20" placeholder="Enter distance">
+                            </div>
+                            <div>
+                                <label class="block text-white mb-2">Fuel Efficiency (km/l):</label>
+                                <input type="number" id="efficiency" class="w-full p-3 rounded-lg bg-black/30 text-white border border-white/20" placeholder="Enter fuel efficiency">
+                            </div>
+                            <div>
+                                <label class="block text-white mb-2">Fuel Price (per liter):</label>
+                                <input type="number" id="fuelPrice" class="w-full p-3 rounded-lg bg-black/30 text-white border border-white/20" placeholder="Enter fuel price">
+                            </div>
+                            <button onclick="calculateFuel()" class="w-full bg-green-500 hover:bg-green-600 text-white p-3 rounded-lg font-semibold">Calculate Fuel Cost</button>
+                            <div id="fuelResult" class="text-center text-white text-xl"></div>
+                        </div>
+                    </div>
+
+                    <!-- Mileage Calculator -->
+                    <div id="mileage" class="tool-content hidden">
+                        <h2 class="text-2xl font-bold text-white mb-4 text-center">🚗 Mileage Calculator</h2>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-white mb-2">Distance Traveled (km):</label>
+                                <input type="number" id="distanceTraveled" class="w-full p-3 rounded-lg bg-black/30 text-white border border-white/20" placeholder="Enter distance traveled">
+                            </div>
+                            <div>
+                                <label class="block text-white mb-2">Fuel Consumed (liters):</label>
+                                <input type="number" id="fuelConsumed" class="w-full p-3 rounded-lg bg-black/30 text-white border border-white/20" placeholder="Enter fuel consumed">
+                            </div>
+                            <button onclick="calculateMileage()" class="w-full bg-green-500 hover:bg-green-600 text-white p-3 rounded-lg font-semibold">Calculate Mileage</button>
+                            <div id="mileageResult" class="text-center text-white text-xl"></div>
+                        </div>
+                    </div>
+
+                    <!-- Line Chart -->
+                    <div id="chart" class="tool-content hidden">
+                        <h2 class="text-2xl font-bold text-white mb-4 text-center">📊 Line Chart</h2>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-white mb-2">Data Points (comma separated):</label>
+                                <input type="text" id="chartData" class="w-full p-3 rounded-lg bg-black/30 text-white border border-white/20" placeholder="e.g., 10,20,15,30,25">
+                            </div>
+                            <button onclick="generateChart()" class="w-full bg-green-500 hover:bg-green-600 text-white p-3 rounded-lg font-semibold">Generate Chart</button>
+                            <div id="chartDisplay" class="bg-white rounded-lg p-4 min-h-[200px]">
+                                <canvas id="lineChart" width="400" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Essential Category -->
+            <div id="essential" class="category-container hidden">
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-2 mb-4">
+                    <button onclick="showTool('flashlight')" class="tool-btn px-3 py-2 rounded-lg text-white bg-white/20 hover:bg-white/30 transition-all text-sm">🔦 Flashlight</button>
+                    <button onclick="showTool('qrscanner')" class="tool-btn px-3 py-2 rounded-lg text-white bg-white/20 hover:bg-white/30 transition-all text-sm">📱 QR Scanner</button>
+                    <button onclick="showTool('voicerecorder')" class="tool-btn px-3 py-2 rounded-lg text-white bg-white/20 hover:bg-white/30 transition-all text-sm">🎤 Voice Recorder</button>
+                    <button onclick="showTool('dictionary')" class="tool-btn px-3 py-2 rounded-lg text-white bg-white/20 hover:bg-white/30 transition-all text-sm">📚 Dictionary</button>
+                    <button onclick="showTool('translator')" class="tool-btn px-3 py-2 rounded-lg text-white bg-white/20 hover:bg-white/30 transition-all text-sm">🌐 Translator</button>
+                    <button onclick="showTool('notes')" class="tool-btn px-3 py-2 rounded-lg text-white bg-white/20 hover:bg-white/30 transition-all text-sm">📝 Quick Notes</button>
+                </div>
+
+                <div class="content-card p-8">
+                    <!-- Flashlight -->
+                    <div id="flashlight" class="tool-content">
+                        <h2 class="text-2xl font-bold text-white mb-4 text-center">🔦 Flashlight</h2>
+                        <div class="text-center">
+                            <div id="flashlightBulb" class="w-32 h-32 rounded-full bg-gray-600 mx-auto mb-6 flex items-center justify-center text-4xl">💡</div>
+                            <button onclick="toggleFlashlight()" id="flashlightBtn" class="bg-yellow-500 hover:bg-yellow-600 text-white px-8 py-4 rounded-lg font-semibold text-xl">Turn On</button>
+                        </div>
+                    </div>
+
+                    <!-- QR Scanner -->
+                    <div id="qrscanner" class="tool-content hidden">
+                        <h2 class="text-2xl font-bold text-white mb-4 text-center">📱 QR Scanner</h2>
+                        <div class="space-y-4">
+                            <div class="bg-white rounded-lg p-4 text-center min-h-[200px] flex items-center justify-center">
+                                <div class="text-gray-500">
+                                    <div class="text-6xl mb-4">📷</div>
+                                    <p>QR Scanner Demo</p>
+                                    <p class="text-sm">Camera access not available in this environment</p>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-white mb-2">Manual QR Code Input:</label>
+                                <input type="text" id="qrInput" class="w-full p-3 rounded-lg bg-black/30 text-white border border-white/20" placeholder="Enter QR code data">
+                            </div>
+                            <button onclick="processQR()" class="w-full bg-blue-500 hover:bg-blue-600 text-white p-3 rounded-lg font-semibold">Process QR Code</button>
+                            <div id="qrResult" class="text-center text-white"></div>
+                        </div>
+                    </div>
+
+                    <!-- Voice Recorder -->
+                    <div id="voicerecorder" class="tool-content hidden">
+                        <h2 class="text-2xl font-bold text-white mb-4 text-center">🎤 Voice Recorder</h2>
+                        <div class="text-center space-y-4">
+                            <div class="text-6xl mb-4">🎤</div>
+                            <div class="text-white text-xl" id="recordingStatus">Ready to record</div>
+                            <div class="flex gap-4 justify-center">
+                                <button onclick="startRecording()" class="bg-red-500 hover:bg-red-600 text-white px-6 py-3 rounded-lg font-semibold">🔴 Record</button>
+                                <button onclick="stopRecording()" class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-3 rounded-lg font-semibold">⏹️ Stop</button>
+                            </div>
+                            <div class="text-white/80 text-sm">Note: Audio recording requires microphone permissions</div>
+                        </div>
+                    </div>
+
+                    <!-- Dictionary -->
+                    <div id="dictionary" class="tool-content hidden">
+                        <h2 class="text-2xl font-bold text-white mb-4 text-center">📚 Dictionary</h2>
+                        <div class="space-y-4">
+                            <div>
+                                <input type="text" id="wordInput" class="w-full p-3 rounded-lg bg-black/30 text-white border border-white/20" placeholder="Enter a word to look up">
+                            </div>
+                            <button onclick="lookupWord()" class="w-full bg-blue-500 hover:bg-blue-600 text-white p-3 rounded-lg font-semibold">Look Up Word</button>
+                            <div id="wordDefinition" class="bg-white rounded-lg p-4 min-h-[100px]">
+                                <div class="text-gray-500 text-center">Enter a word to see its definition</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Translator -->
+                    <div id="translator" class="tool-content hidden">
+                        <h2 class="text-2xl font-bold text-white mb-4 text-center">🌐 Translator</h2>
+                        <div class="space-y-4">
+                            <div class="grid grid-cols-2 gap-4">
+                                <select id="fromLang" class="p-3 rounded-lg bg-black/30 text-white border border-white/20">
+                                    <option value="en">English</option>
+                                    <option value="es">Spanish</option>
+                                    <option value="fr">French</option>
+                                    <option value="de">German</option>
+                                </select>
+                                <select id="toLang" class="p-3 rounded-lg bg-black/30 text-white border border-white/20">
+                                    <option value="es">Spanish</option>
+                                    <option value="en">English</option>
+                                    <option value="fr">French</option>
+                                    <option value="de">German</option>
+                                </select>
+                            </div>
+                            <textarea id="translateInput" class="w-full p-3 rounded-lg bg-black/30 text-white border border-white/20 h-24" placeholder="Enter text to translate"></textarea>
+                            <button onclick="translateText()" class="w-full bg-green-500 hover:bg-green-600 text-white p-3 rounded-lg font-semibold">Translate</button>
+                            <div id="translationResult" class="bg-white rounded-lg p-4 min-h-[100px]">
+                                <div class="text-gray-500 text-center">Translation will appear here</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Notes -->
+                    <div id="notes" class="tool-content hidden">
+                        <h2 class="text-2xl font-bold text-white mb-4 text-center">📝 Quick Notes</h2>
+                        <div class="space-y-4">
+                            <textarea id="noteInput" class="w-full p-3 rounded-lg bg-black/30 text-white border border-white/20 h-32" placeholder="Write your notes here..."></textarea>
+                            <div class="flex gap-2">
+                                <button onclick="saveNote()" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg font-semibold">Save Note</button>
+                                <button onclick="clearNotes()" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg font-semibold">Clear</button>
+                            </div>
+                            <div id="savedNotes" class="bg-white rounded-lg p-4 min-h-[100px]">
+                                <div class="text-gray-500 text-center">Your saved notes will appear here</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Common Category -->
+            <div id="common" class="category-container hidden">
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-2 mb-4">
+                    <button onclick="showTool('compass')" class="tool-btn px-3 py-2 rounded-lg text-white bg-white/20 hover:bg-white/30 transition-all text-sm">🧭 Compass</button>
+                    <button onclick="showTool('qrgenerator')" class="tool-btn px-3 py-2 rounded-lg text-white bg-white/20 hover:bg-white/30 transition-all text-sm">📱 QR Generator</button>
+                    <button onclick="showTool('noiselevel')" class="tool-btn px-3 py-2 rounded-lg text-white bg-white/20 hover:bg-white/30 transition-all text-sm">🔊 Noise Level</button>
+                    <button onclick="showTool('lightmeter')" class="tool-btn px-3 py-2 rounded-lg text-white bg-white/20 hover:bg-white/30 transition-all text-sm">💡 Light Meter</button>
+                    <button onclick="showTool('colorblender')" class="tool-btn px-3 py-2 rounded-lg text-white bg-white/20 hover:bg-white/30 transition-all text-sm">🎨 Color Blender</button>
+                </div>
+
+                <div class="content-card p-8">
+                    <!-- Compass -->
+                    <div id="compass" class="tool-content">
+                        <h2 class="text-2xl font-bold text-white mb-4 text-center">🧭 Compass</h2>
+                        <div class="text-center">
+                            <div class="w-48 h-48 rounded-full border-4 border-white mx-auto mb-4 relative bg-black/30">
+                                <div class="absolute top-2 left-1/2 transform -translate-x-1/2 text-white font-bold">N</div>
+                                <div class="absolute bottom-2 left-1/2 transform -translate-x-1/2 text-white font-bold">S</div>
+                                <div class="absolute left-2 top-1/2 transform -translate-y-1/2 text-white font-bold">W</div>
+                                <div class="absolute right-2 top-1/2 transform -translate-y-1/2 text-white font-bold">E</div>
+                                <div id="compassNeedle" class="absolute top-1/2 left-1/2 w-1 h-20 bg-red-500 transform -translate-x-1/2 -translate-y-full origin-bottom"></div>
+                            </div>
+                            <div class="text-white text-xl" id="compassDirection">North</div>
+                            <div class="text-white/80 text-sm mt-2">Note: Requires device orientation sensors</div>
+                        </div>
+                    </div>
+
+                    <!-- QR Generator -->
+                    <div id="qrgenerator" class="tool-content hidden">
+                        <h2 class="text-2xl font-bold text-white mb-4 text-center">📱 QR Generator</h2>
+                        <div class="space-y-4">
+                            <textarea id="qrText" placeholder="Enter text or URL to generate QR code" class="w-full p-3 rounded-lg bg-black/30 text-white border border-white/20 h-24"></textarea>
+                            <button onclick="generateQR()" class="w-full bg-purple-500 hover:bg-purple-600 text-white p-3 rounded-lg font-semibold">Generate QR Code</button>
+                            <div id="qrDisplay" class="text-center bg-white rounded-lg p-4 min-h-[200px] flex items-center justify-center">
+                                <span class="text-gray-500">QR code will appear here</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Noise Level -->
+                    <div id="noiselevel" class="tool-content hidden">
+                        <h2 class="text-2xl font-bold text-white mb-4 text-center">🔊 Noise Level Meter</h2>
+                        <div class="text-center space-y-4">
+                            <div class="text-6xl mb-4">🔊</div>
+                            <div class="text-white text-3xl" id="noiseLevel">-- dB</div>
+                            <div class="w-full bg-gray-300 rounded-full h-4">
+                                <div id="noiseBar" class="bg-green-500 h-4 rounded-full transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                            <button onclick="startNoiseMonitoring()" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold">Start Monitoring</button>
+                            <div class="text-white/80 text-sm">Note: Requires microphone access</div>
+                        </div>
+                    </div>
+
+                    <!-- Light Meter -->
+                    <div id="lightmeter" class="tool-content hidden">
+                        <h2 class="text-2xl font-bold text-white mb-4 text-center">💡 Light Meter</h2>
+                        <div class="text-center space-y-4">
+                            <div class="text-6xl mb-4">💡</div>
+                            <div class="text-white text-3xl" id="lightLevel">-- lux</div>
+                            <div class="w-full bg-gray-300 rounded-full h-4">
+                                <div id="lightBar" class="bg-yellow-500 h-4 rounded-full transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                            <button onclick="measureLight()" class="bg-yellow-500 hover:bg-yellow-600 text-white px-6 py-3 rounded-lg font-semibold">Measure Light</button>
+                            <div class="text-white/80 text-sm">Note: Simulated light measurement</div>
+                        </div>
+                    </div>
+
+                    <!-- Color Blender -->
+                    <div id="colorblender" class="tool-content hidden">
+                        <h2 class="text-2xl font-bold text-white mb-4 text-center">🎨 Color Blender</h2>
+                        <div class="space-y-4">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-white mb-2">Color 1:</label>
+                                    <input type="color" id="color1" value="#ff0000" class="w-full h-12 rounded-lg border-2 border-white/20">
+                                </div>
+                                <div>
+                                    <label class="block text-white mb-2">Color 2:</label>
+                                    <input type="color" id="color2" value="#0000ff" class="w-full h-12 rounded-lg border-2 border-white/20">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-white mb-2">Blend Ratio: <span id="blendRatio">50%</span></label>
+                                <input type="range" id="blendSlider" min="0" max="100" value="50" class="w-full" oninput="updateBlend()">
+                            </div>
+                            <div class="text-center">
+                                <div id="blendedColor" class="w-full h-24 rounded-lg border-2 border-white/20 mb-2"></div>
+                                <div class="text-white" id="blendedHex">#800080</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Text Category -->
+            <div id="text" class="category-container hidden">
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-2 mb-4">
+                    <button onclick="showTool('ocrscanner')" class="tool-btn px-3 py-2 rounded-lg text-white bg-white/20 hover:bg-white/30 transition-all text-sm">📷 OCR Scanner</button>
+                    <button onclick="showTool('texttoimage')" class="tool-btn px-3 py-2 rounded-lg text-white bg-white/20 hover:bg-white/30 transition-all text-sm">🖼️ Text to Image</button>
+                    <button onclick="showTool('texttospeech')" class="tool-btn px-3 py-2 rounded-lg text-white bg-white/20 hover:bg-white/30 transition-all text-sm">🔊 Text to Speech</button>
+                    <button onclick="showTool('passwordgen')" class="tool-btn px-3 py-2 rounded-lg text-white bg-white/20 hover:bg-white/30 transition-all text-sm">🔐 Password Gen</button>
+                    <button onclick="showTool('morse')" class="tool-btn px-3 py-2 rounded-lg text-white bg-white/20 hover:bg-white/30 transition-all text-sm">📡 Morse Code</button>
+                    <button onclick="showTool('binary')" class="tool-btn px-3 py-2 rounded-lg text-white bg-white/20 hover:bg-white/30 transition-all text-sm">💻 Text to Binary</button>
+                </div>
+
+                <div class="content-card p-8">
+                    <!-- OCR Scanner -->
+                    <div id="ocrscanner" class="tool-content">
+                        <h2 class="text-2xl font-bold text-white mb-4 text-center">📷 OCR Scanner</h2>
+                        <div class="space-y-4">
+                            <div class="bg-white rounded-lg p-4 text-center min-h-[200px] flex items-center justify-center">
+                                <div class="text-gray-500">
+                                    <div class="text-6xl mb-4">📷</div>
+                                    <p>OCR Scanner Demo</p>
+                                    <p class="text-sm">Camera access not available in this environment</p>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-white mb-2">Manual Text Input:</label>
+                                <textarea id="ocrInput" class="w-full p-3 rounded-lg bg-black/30 text-white border border-white/20 h-24" placeholder="Enter text to simulate OCR"></textarea>
+                            </div>
+                            <button onclick="processOCR()" class="w-full bg-blue-500 hover:bg-blue-600 text-white p-3 rounded-lg font-semibold">Process Text</button>
+                            <div id="ocrResult" class="bg-white rounded-lg p-4 min-h-[100px]">
+                                <div class="text-gray-500 text-center">Processed text will appear here</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Text to Image -->
+                    <div id="texttoimage" class="tool-content hidden">
+                        <h2 class="text-2xl font-bold text-white mb-4 text-center">🖼️ Text to Image</h2>
+                        <div class="space-y-4">
+                            <textarea id="imageText" class="w-full p-3 rounded-lg bg-black/30 text-white border border-white/20 h-24" placeholder="Enter text to convert to image"></textarea>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-white mb-2">Font Size:</label>
+                                    <input type="range" id="fontSize" min="12" max="72" value="24" class="w-full">
+                                </div>
+                                <div>
+                                    <label class="block text-white mb-2">Text Color:</label>
+                                    <input type="color" id="textColor" value="#000000" class="w-full h-10 rounded">
+                                </div>
+                            </div>
+                            <button onclick="generateTextImage()" class="w-full bg-purple-500 hover:bg-purple-600 text-white p-3 rounded-lg font-semibold">Generate Image</button>
+                            <div id="textImageResult" class="bg-white rounded-lg p-4 min-h-[200px] flex items-center justify-center">
+                                <canvas id="textCanvas" class="max-w-full"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Text to Speech -->
+                    <div id="texttospeech" class="tool-content hidden">
+                        <h2 class="text-2xl font-bold text-white mb-4 text-center">🔊 Text to Speech</h2>
+                        <div class="space-y-4">
+                            <textarea id="speechText" class="w-full p-3 rounded-lg bg-black/30 text-white border border-white/20 h-32" placeholder="Enter text to convert to speech"></textarea>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-white mb-2">Speed:</label>
+                                    <input type="range" id="speechRate" min="0.5" max="2" step="0.1" value="1" class="w-full">
+                                </div>
+                                <div>
+                                    <label class="block text-white mb-2">Pitch:</label>
+                                    <input type="range" id="speechPitch" min="0" max="2" step="0.1" value="1" class="w-full">
+                                </div>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="speakText()" class="bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-lg font-semibold">🔊 Speak</button>
+                                <button onclick="stopSpeaking()" class="bg-red-500 hover:bg-red-600 text-white px-6 py-3 rounded-lg font-semibold">⏹️ Stop</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Password Generator -->
+                    <div id="passwordgen" class="tool-content hidden">
+                        <h2 class="text-2xl font-bold text-white mb-4 text-center">🔐 Password Generator</h2>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-white mb-2">Password Length: <span id="lengthValue">12</span></label>
+                                <input type="range" id="passwordLength" min="4" max="50" value="12" class="w-full" oninput="updateLength()">
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <label class="flex items-center text-white">
+                                    <input type="checkbox" id="includeUppercase" checked class="mr-2"> Uppercase
+                                </label>
+                                <label class="flex items-center text-white">
+                                    <input type="checkbox" id="includeLowercase" checked class="mr-2"> Lowercase
+                                </label>
+                                <label class="flex items-center text-white">
+                                    <input type="checkbox" id="includeNumbers" checked class="mr-2"> Numbers
+                                </label>
+                                <label class="flex items-center text-white">
+                                    <input type="checkbox" id="includeSymbols" class="mr-2"> Symbols
+                                </label>
+                            </div>
+                            <button onclick="generatePassword()" class="w-full bg-green-500 hover:bg-green-600 text-white p-3 rounded-lg font-semibold">Generate Password</button>
+                            <div class="bg-black/30 rounded-lg p-4">
+                                <input type="text" id="generatedPassword" readonly class="w-full bg-transparent text-white outline-none" placeholder="Generated password will appear here">
+                            </div>
+                            <button onclick="copyPassword()" class="w-full bg-blue-500 hover:bg-blue-600 text-white p-3 rounded-lg font-semibold">Copy Password</button>
+                        </div>
+                    </div>
+
+                    <!-- Morse Code -->
+                    <div id="morse" class="tool-content hidden">
+                        <h2 class="text-2xl font-bold text-white mb-4 text-center">📡 Morse Code Converter</h2>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-white mb-2">Text:</label>
+                                <textarea id="morseInput" class="w-full p-3 rounded-lg bg-black/30 text-white border border-white/20 h-24" placeholder="Enter text to convert to Morse code"></textarea>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="textToMorse()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg font-semibold">Text → Morse</button>
+                                <button onclick="morseToText()" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg font-semibold">Morse → Text</button>
+                            </div>
+                            <div>
+                                <label class="block text-white mb-2">Result:</label>
+                                <textarea id="morseOutput" class="w-full p-3 rounded-lg bg-black/30 text-white border border-white/20 h-24" readonly></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Text to Binary -->
+                    <div id="binary" class="tool-content hidden">
+                        <h2 class="text-2xl font-bold text-white mb-4 text-center">💻 Text to Binary Converter</h2>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-white mb-2">Text:</label>
+                                <textarea id="binaryInput" class="w-full p-3 rounded-lg bg-black/30 text-white border border-white/20 h-24" placeholder="Enter text to convert to binary"></textarea>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="textToBinary()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg font-semibold">Text → Binary</button>
+                                <button onclick="binaryToText()" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg font-semibold">Binary → Text</button>
+                            </div>
+                            <div>
+                                <label class="block text-white mb-2">Result:</label>
+                                <textarea id="binaryOutput" class="w-full p-3 rounded-lg bg-black/30 text-white border border-white/20 h-24" readonly></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Media Category -->
+            <div id="media" class="category-container hidden">
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-2 mb-4">
+                    <button onclick="showTool('videoaudio')" class="tool-btn px-3 py-2 rounded-lg text-white bg-white/20 hover:bg-white/30 transition-all text-sm">🎵 Video to Audio</button>
+                    <button onclick="showTool('colorpicker')" class="tool-btn px-3 py-2 rounded-lg text-white bg-white/20 hover:bg-white/30 transition-all text-sm">🎨 Color Picker</button>
+                    <button onclick="showTool('pdfmaker')" class="tool-btn px-3 py-2 rounded-lg text-white bg-white/20 hover:bg-white/30 transition-all text-sm">📄 PDF Maker</button>
+                    <button onclick="showTool('imagecompressor')" class="tool-btn px-3 py-2 rounded-lg text-white bg-white/20 hover:bg-white/30 transition-all text-sm">🗜️ Image Compressor</button>
+                    <button onclick="showTool('colorreplace')" class="tool-btn px-3 py-2 rounded-lg text-white bg-white/20 hover:bg-white/30 transition-all text-sm">🎨 Color Replace</button>
+                    <button onclick="showTool('bgremover')" class="tool-btn px-3 py-2 rounded-lg text-white bg-white/20 hover:bg-white/30 transition-all text-sm">🖼️ BG Remover</button>
+                </div>
+
+                <div class="content-card p-8">
+                    <!-- Video to Audio -->
+                    <div id="videoaudio" class="tool-content">
+                        <h2 class="text-2xl font-bold text-white mb-4 text-center">🎵 Video to Audio Converter</h2>
+                        <div class="space-y-4">
+                            <div class="border-2 border-dashed border-white/30 rounded-lg p-8 text-center">
+                                <div class="text-6xl mb-4">🎬</div>
+                                <p class="text-white mb-4">Drop video file here or click to select</p>
+                                <input type="file" id="videoFile" accept="video/*" class="hidden">
+                                <button onclick="document.getElementById('videoFile').click()" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold">Select Video</button>
+                            </div>
+                            <button onclick="convertVideoToAudio()" class="w-full bg-green-500 hover:bg-green-600 text-white p-3 rounded-lg font-semibold">Convert to Audio</button>
+                            <div id="audioResult" class="text-center text-white">
+                                <p class="text-sm">Note: This is a demo interface. Actual conversion requires server-side processing.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Color Picker -->
+                    <div id="colorpicker" class="tool-content hidden">
+                        <h2 class="text-2xl font-bold text-white mb-4 text-center">🎨 Color Picker</h2>
+                        <div class="space-y-4">
+                            <div class="text-center">
+                                <input type="color" id="colorPickerInput" value="#667eea" class="w-32 h-32 rounded-lg border-4 border-white/20 cursor-pointer" onchange="updateColorValues()">
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div>
+                                    <label class="block text-white mb-2">HEX:</label>
+                                    <input type="text" id="hexValue" class="w-full p-3 rounded-lg bg-black/30 text-white border border-white/20" readonly>
+                                </div>
+                                <div>
+                                    <label class="block text-white mb-2">RGB:</label>
+                                    <input type="text" id="rgbValue" class="w-full p-3 rounded-lg bg-black/30 text-white border border-white/20" readonly>
+                                </div>
+                                <div>
+                                    <label class="block text-white mb-2">HSL:</label>
+                                    <input type="text" id="hslValue" class="w-full p-3 rounded-lg bg-black/30 text-white border border-white/20" readonly>
+                                </div>
+                            </div>
+                            <button onclick="copyColorValue()" class="w-full bg-pink-500 hover:bg-pink-600 text-white p-3 rounded-lg font-semibold">Copy HEX Value</button>
+                        </div>
+                    </div>
+
+                    <!-- PDF Maker -->
+                    <div id="pdfmaker" class="tool-content hidden">
+                        <h2 class="text-2xl font-bold text-white mb-4 text-center">📄 PDF Maker</h2>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-white mb-2">Document Title:</label>
+                                <input type="text" id="pdfTitle" class="w-full p-3 rounded-lg bg-black/30 text-white border border-white/20" placeholder="Enter document title">
+                            </div>
+                            <div>
+                                <label class="block text-white mb-2">Content:</label>
+                                <textarea id="pdfContent" class="w-full p-3 rounded-lg bg-black/30 text-white border border-white/20 h-48" placeholder="Enter your document content here..."></textarea>
+                            </div>
+                            <button onclick="generatePDF()" class="w-full bg-red-500 hover:bg-red-600 text-white p-3 rounded-lg font-semibold">Generate PDF</button>
+                            <div id="pdfResult" class="text-center text-white">
+                                <p class="text-sm">Note: This creates a simple text-based PDF</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Image Compressor -->
+                    <div id="imagecompressor" class="tool-content hidden">
+                        <h2 class="text-2xl font-bold text-white mb-4 text-center">🗜️ Image Compressor</h2>
+                        <div class="space-y-4">
+                            <div class="border-2 border-dashed border-white/30 rounded-lg p-8 text-center">
+                                <div class="text-6xl mb-4">🖼️</div>
+                                <p class="text-white mb-4">Drop image file here or click to select</p>
+                                <input type="file" id="imageFile" accept="image/*" class="hidden">
+                                <button onclick="document.getElementById('imageFile').click()" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold">Select Image</button>
+                            </div>
+                            <div>
+                                <label class="block text-white mb-2">Quality: <span id="qualityValue">80%</span></label>
+                                <input type="range" id="compressionQuality" min="10" max="100" value="80" class="w-full" oninput="updateQuality()">
+                            </div>
+                            <button onclick="compressImage()" class="w-full bg-green-500 hover:bg-green-600 text-white p-3 rounded-lg font-semibold">Compress Image</button>
+                            <div id="compressionResult" class="text-center">
+                                <canvas id="compressedCanvas" class="max-w-full rounded-lg"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Color Replace -->
+                    <div id="colorreplace" class="tool-content hidden">
+                        <h2 class="text-2xl font-bold text-white mb-4 text-center">🎨 Image Color Replace</h2>
+                        <div class="space-y-4">
+                            <div class="border-2 border-dashed border-white/30 rounded-lg p-8 text-center">
+                                <div class="text-6xl mb-4">🖼️</div>
+                                <p class="text-white mb-4">Drop image file here or click to select</p>
+                                <input type="file" id="colorReplaceImage" accept="image/*" class="hidden">
+                                <button onclick="document.getElementById('colorReplaceImage').click()" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold">Select Image</button>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-white mb-2">Target Color:</label>
+                                    <input type="color" id="targetColor" value="#ff0000" class="w-full h-12 rounded-lg">
+                                </div>
+                                <div>
+                                    <label class="block text-white mb-2">Replace With:</label>
+                                    <input type="color" id="replaceColor" value="#00ff00" class="w-full h-12 rounded-lg">
+                                </div>
+                            </div>
+                            <button onclick="replaceImageColor()" class="w-full bg-purple-500 hover:bg-purple-600 text-white p-3 rounded-lg font-semibold">Replace Color</button>
+                            <div id="colorReplaceResult" class="text-center">
+                                <canvas id="colorReplaceCanvas" class="max-w-full rounded-lg"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Background Remover -->
+                    <div id="bgremover" class="tool-content hidden">
+                        <h2 class="text-2xl font-bold text-white mb-4 text-center">🖼️ Background Remover</h2>
+                        <div class="space-y-4">
+                            <div class="border-2 border-dashed border-white/30 rounded-lg p-8 text-center">
+                                <div class="text-6xl mb-4">🖼️</div>
+                                <p class="text-white mb-4">Drop image file here or click to select</p>
+                                <input type="file" id="bgRemoveImage" accept="image/*" class="hidden">
+                                <button onclick="document.getElementById('bgRemoveImage').click()" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold">Select Image</button>
+                            </div>
+                            <button onclick="removeBackground()" class="w-full bg-red-500 hover:bg-red-600 text-white p-3 rounded-lg font-semibold">Remove Background</button>
+                            <div id="bgRemoveResult" class="text-center">
+                                <canvas id="bgRemoveCanvas" class="max-w-full rounded-lg"></canvas>
+                                <p class="text-white/80 text-sm mt-2">Note: This is a simplified background removal demo</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Games Category -->
+            <div id="games" class="category-container hidden">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-2 mb-4">
+                    <button onclick="showTool('tictactoe')" class="tool-btn px-3 py-2 rounded-lg text-white bg-white/20 hover:bg-white/30 transition-all text-sm">⭕ Tic Tac Toe</button>
+                    <button onclick="showTool('towerblock')" class="tool-btn px-3 py-2 rounded-lg text-white bg-white/20 hover:bg-white/30 transition-all text-sm">🏗️ Tower Block</button>
+                    <button onclick="showTool('cricket')" class="tool-btn px-3 py-2 rounded-lg text-white bg-white/20 hover:bg-white/30 transition-all text-sm">🏏 Cricket</button>
+                    <button onclick="showTool('cointoss')" class="tool-btn px-3 py-2 rounded-lg text-white bg-white/20 hover:bg-white/30 transition-all text-sm">🪙 Coin Toss</button>
+                    <button onclick="showTool('dice')" class="tool-btn px-3 py-2 rounded-lg text-white bg-white/20 hover:bg-white/30 transition-all text-sm">🎲 Dice</button>
+                    <button onclick="showTool('mathgame')" class="tool-btn px-3 py-2 rounded-lg text-white bg-white/20 hover:bg-white/30 transition-all text-sm">🧮 Math Game</button>
+                    <button onclick="showTool('tugofwar')" class="tool-btn px-3 py-2 rounded-lg text-white bg-white/20 hover:bg-white/30 transition-all text-sm">🪢 Tug of War</button>
+                </div>
+
+                <div class="content-card p-8">
+                    <!-- Tic Tac Toe -->
+                    <div id="tictactoe" class="tool-content">
+                        <h2 class="text-2xl font-bold text-white mb-4 text-center">⭕ Tic Tac Toe</h2>
+                        <div class="text-center">
+                            <div class="text-white text-xl mb-4" id="gameStatus">Player X's turn</div>
+                            <div class="grid grid-cols-3 gap-3 max-w-xs mx-auto mb-6">
+                                <button onclick="makeMove(0)" class="game-cell w-20 h-20 rounded-xl text-3xl font-bold text-white shadow-lg" id="cell0"></button>
+                                <button onclick="makeMove(1)" class="game-cell w-20 h-20 rounded-xl text-3xl font-bold text-white shadow-lg" id="cell1"></button>
+                                <button onclick="makeMove(2)" class="game-cell w-20 h-20 rounded-xl text-3xl font-bold text-white shadow-lg" id="cell2"></button>
+                                <button onclick="makeMove(3)" class="game-cell w-20 h-20 rounded-xl text-3xl font-bold text-white shadow-lg" id="cell3"></button>
+                                <button onclick="makeMove(4)" class="game-cell w-20 h-20 rounded-xl text-3xl font-bold text-white shadow-lg" id="cell4"></button>
+                                <button onclick="makeMove(5)" class="game-cell w-20 h-20 rounded-xl text-3xl font-bold text-white shadow-lg" id="cell5"></button>
+                                <button onclick="makeMove(6)" class="game-cell w-20 h-20 rounded-xl text-3xl font-bold text-white shadow-lg" id="cell6"></button>
+                                <button onclick="makeMove(7)" class="game-cell w-20 h-20 rounded-xl text-3xl font-bold text-white shadow-lg" id="cell7"></button>
+                                <button onclick="makeMove(8)" class="game-cell w-20 h-20 rounded-xl text-3xl font-bold text-white shadow-lg" id="cell8"></button>
+                            </div>
+                            <button onclick="resetTicTacToe()" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold">New Game</button>
+                        </div>
+                    </div>
+
+                    <!-- Tower Block -->
+                    <div id="towerblock" class="tool-content hidden">
+                        <h2 class="text-2xl font-bold text-white mb-4 text-center">🏗️ Tower Block</h2>
+                        <div class="text-center">
+                            <div class="text-white text-xl mb-4">Score: <span id="towerScore">0</span></div>
+                            <div id="towerGame" class="bg-black/30 rounded-lg p-4 min-h-[400px] relative overflow-hidden mx-auto max-w-sm">
+                                <div id="towerBlocks"></div>
+                                <div id="movingBlock" class="tower-block bg-blue-500 moving-block"></div>
+                            </div>
+                            <button onclick="dropBlock()" class="mt-4 bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-lg font-semibold">Drop Block</button>
+                            <button onclick="resetTower()" class="mt-4 ml-2 bg-red-500 hover:bg-red-600 text-white px-6 py-3 rounded-lg font-semibold">Reset</button>
+                        </div>
+                    </div>
+
+                    <!-- Cricket -->
+                    <div id="cricket" class="tool-content hidden">
+                        <h2 class="text-2xl font-bold text-white mb-4 text-center">🏏 Cricket Game</h2>
+                        <div class="text-center space-y-4">
+                            <div class="grid grid-cols-2 gap-4 max-w-md mx-auto">
+                                <div class="bg-white/20 rounded-lg p-4">
+                                    <div class="text-white text-lg font-bold">Your Score</div>
+                                    <div class="text-white text-3xl" id="playerScore">0</div>
+                                </div>
+                                <div class="bg-white/20 rounded-lg p-4">
+                                    <div class="text-white text-lg font-bold">Computer Score</div>
+                                    <div class="text-white text-3xl" id="computerScore">0</div>
+                                </div>
+                            </div>
+                            <div class="text-white text-xl" id="cricketStatus">Choose your shot!</div>
+                            <div class="grid grid-cols-3 gap-2 max-w-xs mx-auto">
+                                <button onclick="playCricket(1)" class="bg-green-500 hover:bg-green-600 text-white p-3 rounded-lg font-semibold">1</button>
+                                <button onclick="playCricket(2)" class="bg-green-500 hover:bg-green-600 text-white p-3 rounded-lg font-semibold">2</button>
+                                <button onclick="playCricket(3)" class="bg-green-500 hover:bg-green-600 text-white p-3 rounded-lg font-semibold">3</button>
+                                <button onclick="playCricket(4)" class="bg-blue-500 hover:bg-blue-600 text-white p-3 rounded-lg font-semibold">4</button>
+                                <button onclick="playCricket(5)" class="bg-blue-500 hover:bg-blue-600 text-white p-3 rounded-lg font-semibold">5</button>
+                                <button onclick="playCricket(6)" class="bg-purple-500 hover:bg-purple-600 text-white p-3 rounded-lg font-semibold">6</button>
+                            </div>
+                            <button onclick="resetCricket()" class="bg-red-500 hover:bg-red-600 text-white px-6 py-3 rounded-lg font-semibold">New Game</button>
+                        </div>
+                    </div>
+
+                    <!-- Coin Toss -->
+                    <div id="cointoss" class="tool-content hidden">
+                        <h2 class="text-2xl font-bold text-white mb-4 text-center">🪙 Coin Toss</h2>
+                        <div class="text-center space-y-6">
+                            <div id="coin" class="w-32 h-32 rounded-full bg-yellow-400 mx-auto flex items-center justify-center text-4xl font-bold transition-transform duration-1000">
+                                🪙
+                            </div>
+                            <div class="text-white text-2xl" id="coinResult">Click to flip!</div>
+                            <button onclick="flipCoin()" class="bg-yellow-500 hover:bg-yellow-600 text-white px-8 py-4 rounded-lg font-semibold text-xl">Flip Coin</button>
+                        </div>
+                    </div>
+
+                    <!-- Dice -->
+                    <div id="dice" class="tool-content hidden">
+                        <h2 class="text-2xl font-bold text-white mb-4 text-center">🎲 Dice Roll</h2>
+                        <div class="text-center space-y-6">
+                            <div class="flex gap-4 justify-center">
+                                <div id="dice1" class="w-24 h-24 bg-white rounded-lg flex items-center justify-center text-4xl font-bold">1</div>
+                                <div id="dice2" class="w-24 h-24 bg-white rounded-lg flex items-center justify-center text-4xl font-bold">1</div>
+                            </div>
+                            <div class="text-white text-2xl">Total: <span id="diceTotal">2</span></div>
+                            <button onclick="rollDice()" class="bg-red-500 hover:bg-red-600 text-white px-8 py-4 rounded-lg font-semibold text-xl">Roll Dice</button>
+                        </div>
+                    </div>
+
+                    <!-- Math Game -->
+                    <div id="mathgame" class="tool-content hidden">
+                        <h2 class="text-2xl font-bold text-white mb-4 text-center">🧮 Math Game</h2>
+                        <div class="text-center space-y-4">
+                            <div class="text-white text-xl">Score: <span id="mathScore">0</span></div>
+                            <div class="bg-white/20 rounded-lg p-6">
+                                <div class="text-white text-3xl mb-4" id="mathQuestion">5 + 3 = ?</div>
+                                <input type="number" id="mathAnswer" class="p-3 rounded-lg text-center text-xl w-32" placeholder="?">
+                            </div>
+                            <button onclick="checkMathAnswer()" class="bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-lg font-semibold">Submit</button>
+                            <button onclick="newMathQuestion()" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold">New Question</button>
+                            <div class="text-white" id="mathFeedback"></div>
+                        </div>
+                    </div>
+
+                    <!-- Tug of War -->
+                    <div id="tugofwar" class="tool-content hidden">
+                        <h2 class="text-2xl font-bold text-white mb-4 text-center">🪢 Tug of War</h2>
+                        <div class="text-center space-y-4">
+                            <div class="bg-white/20 rounded-lg p-4">
+                                <div class="flex items-center justify-center mb-4">
+                                    <div class="text-2xl">👥</div>
+                                    <div class="flex-1 bg-gray-300 h-4 rounded-full mx-4 relative">
+                                        <div id="tugRope" class="absolute top-0 left-1/2 w-2 h-4 bg-brown-500 rounded-full transform -translate-x-1/2 transition-all duration-300"></div>
+                                    </div>
+                                    <div class="text-2xl">👥</div>
+                                </div>
+                                <div class="text-white">Position: <span id="tugPosition">0</span></div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <button onclick="tugLeft()" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold">← Pull Left</button>
+                                <button onclick="tugRight()" class="bg-red-500 hover:bg-red-600 text-white px-6 py-3 rounded-lg font-semibold">Pull Right →</button>
+                            </div>
+                            <button onclick="resetTug()" class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-3 rounded-lg font-semibold">Reset</button>
+                            <div class="text-white" id="tugWinner"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentCategory = 'datetime';
+        let currentTool = 'analogclock';
+        let stopwatchTime = 0;
+        let stopwatchInterval = null;
+        let isStopwatchRunning = false;
+        let currentDate = new Date();
+        let ticTacToeBoard = ['', '', '', '', '', '', '', '', ''];
+        let currentPlayer = 'X';
+        let gameActive = true;
+        let towerScore = 0;
+        let towerBlocks = [];
+        let playerCricketScore = 0;
+        let computerCricketScore = 0;
+        let mathScore = 0;
+        let currentMathAnswer = 0;
+        let tugPosition = 0;
+        let flashlightOn = false;
+
+        // Category Navigation
+        function showCategory(categoryName) {
+            // Hide all categories
+            document.querySelectorAll('.category-container').forEach(category => {
+                category.classList.add('hidden');
+            });
+            
+            // Show selected category
+            document.getElementById(categoryName).classList.remove('hidden');
+            
+            // Update navigation buttons
+            document.querySelectorAll('.category-nav').forEach(btn => {
+                btn.classList.remove('active-category');
+            });
+            event.target.classList.add('active-category');
+            
+            currentCategory = categoryName;
+            
+            // Show first tool of category
+            const firstTool = document.querySelector(`#${categoryName} .tool-btn`);
+            if (firstTool) {
+                firstTool.click();
+            }
+        }
+
+        // Tool Navigation
+        function showTool(toolName) {
+            // Hide all tools in current category
+            document.querySelectorAll(`#${currentCategory} .tool-content`).forEach(tool => {
+                tool.classList.add('hidden');
+            });
+            
+            // Show selected tool
+            document.getElementById(toolName).classList.remove('hidden');
+            
+            // Update tool buttons
+            document.querySelectorAll(`#${currentCategory} .tool-btn`).forEach(btn => {
+                btn.classList.remove('active-tool');
+            });
+            event.target.classList.add('active-tool');
+            
+            currentTool = toolName;
+            
+            // Initialize tool-specific functions
+            initializeTool(toolName);
+        }
+
+        function initializeTool(toolName) {
+            switch(toolName) {
+                case 'analogclock':
+                case 'digitalclock':
+                    updateClocks();
+                    break;
+                case 'calendar':
+                    updateCalendar();
+                    break;
+                case 'colorpicker':
+                    updateColorValues();
+                    break;
+                case 'colorblender':
+                    updateBlend();
+                    break;
+                case 'tictactoe':
+                    resetTicTacToe();
+                    break;
+                case 'mathgame':
+                    newMathQuestion();
+                    break;
+            }
+        }
+
+        // Clock Functions
+        function updateClocks() {
+            const now = new Date();
+            
+            // Analog Clock
+            const hours = now.getHours() % 12;
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+            
+            const hourAngle = (hours * 30) + (minutes * 0.5);
+            const minuteAngle = minutes * 6;
+            const secondAngle = seconds * 6;
+            
+            const hourHand = document.getElementById('hourHand');
+            const minuteHand = document.getElementById('minuteHand');
+            const secondHand = document.getElementById('secondHand');
+            
+            if (hourHand) hourHand.style.transform = `rotate(${hourAngle}deg)`;
+            if (minuteHand) minuteHand.style.transform = `rotate(${minuteAngle}deg)`;
+            if (secondHand) secondHand.style.transform = `rotate(${secondAngle}deg)`;
+            
+            const analogTime = document.getElementById('analogTime');
+            if (analogTime) {
+                analogTime.textContent = now.toLocaleTimeString();
+            }
+            
+            // Digital Clock
+            const digitalTime = document.getElementById('digitalTime');
+            const digitalDate = document.getElementById('digitalDate');
+            
+            if (digitalTime) {
+                digitalTime.textContent = now.toLocaleTimeString();
+            }
+            if (digitalDate) {
+                digitalDate.textContent = now.toLocaleDateString('en-US', { 
+                    weekday: 'long', 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                });
+            }
+        }
+
+        // Calendar Functions
+        function updateCalendar() {
+            const monthNames = ["January", "February", "March", "April", "May", "June",
+                "July", "August", "September", "October", "November", "December"];
+            
+            const calendarMonth = document.getElementById('calendarMonth');
+            const calendarDays = document.getElementById('calendarDays');
+            
+            if (!calendarMonth || !calendarDays) return;
+            
+            calendarMonth.textContent = `${monthNames[currentDate.getMonth()]} ${currentDate.getFullYear()}`;
+            
+            const firstDay = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+            const lastDay = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0);
+            const startDate = firstDay.getDay();
+            
+            let daysHTML = '';
+            
+            // Empty cells for days before month starts
+            for (let i = 0; i < startDate; i++) {
+                daysHTML += '<div class="p-2"></div>';
+            }
+            
+            // Days of the month
+            for (let day = 1; day <= lastDay.getDate(); day++) {
+                const isToday = day === new Date().getDate() && 
+                               currentDate.getMonth() === new Date().getMonth() && 
+                               currentDate.getFullYear() === new Date().getFullYear();
+                daysHTML += `<div class="p-2 hover:bg-blue-100 cursor-pointer ${isToday ? 'bg-blue-500 text-white rounded' : ''}">${day}</div>`;
+            }
+            
+            calendarDays.innerHTML = daysHTML;
+        }
+
+        function previousMonth() {
+            currentDate.setMonth(currentDate.getMonth() - 1);
+            updateCalendar();
+        }
+
+        function nextMonth() {
+            currentDate.setMonth(currentDate.getMonth() + 1);
+            updateCalendar();
+        }
+
+        // Stopwatch Functions
+        function startStopwatch() {
+            if (!isStopwatchRunning) {
+                isStopwatchRunning = true;
+                stopwatchInterval = setInterval(() => {
+                    stopwatchTime++;
+                    updateStopwatchDisplay();
+                }, 10);
+            }
+        }
+
+        function pauseStopwatch() {
+            if (isStopwatchRunning) {
+                clearInterval(stopwatchInterval);
+                isStopwatchRunning = false;
+            }
+        }
+
+        function resetStopwatch() {
+            clearInterval(stopwatchInterval);
+            isStopwatchRunning = false;
+            stopwatchTime = 0;
+            updateStopwatchDisplay();
+        }
+
+        function updateStopwatchDisplay() {
+            const minutes = Math.floor(stopwatchTime / 6000);
+            const seconds = Math.floor((stopwatchTime % 6000) / 100);
+            const centiseconds = stopwatchTime % 100;
+            
+            const display = document.getElementById('stopwatchDisplay');
+            if (display) {
+                display.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}:${centiseconds.toString().padStart(2, '0')}`;
+            }
+        }
+
+        // Calculator Functions
+        function appendToCalc(value) {
+            const display = document.getElementById('calc-display');
+            if (display.value === '0' && value !== '.') {
+                display.value = value;
+            } else {
+                display.value += value;
+            }
+        }
+
+        function clearCalc() {
+            document.getElementById('calc-display').value = '0';
+        }
+
+        function deleteLast() {
+            const display = document.getElementById('calc-display');
+            if (display.value.length > 1) {
+                display.value = display.value.slice(0, -1);
+            } else {
+                display.value = '0';
+            }
+        }
+
+        function calculateResult() {
+            const display = document.getElementById('calc-display');
+            try {
+                let expression = display.value.replace(/×/g, '*').replace(/÷/g, '/');
+                display.value = eval(expression);
+            } catch (error) {
+                display.value = 'Error';
+            }
+        }
+
+        // BMI Calculator
+        function calculateBMI() {
+            const height = parseFloat(document.getElementById('height').value);
+            const weight = parseFloat(document.getElementById('weight').value);
+            
+            if (height && weight) {
+                const bmi = weight / ((height / 100) ** 2);
+                let category = '';
+                
+                if (bmi < 18.5) category = 'Underweight';
+                else if (bmi < 25) category = 'Normal weight';
+                else if (bmi < 30) category = 'Overweight';
+                else category = 'Obese';
+                
+                document.getElementById('bmiResult').innerHTML = `
+                    <div>BMI: ${bmi.toFixed(1)}</div>
+                    <div>Category: ${category}</div>
+                `;
+            }
+        }
+
+        // Age Calculator
+        function calculateAge() {
+            const birthDate = new Date(document.getElementById('birthDate').value);
+            const today = new Date();
+            
+            if (birthDate) {
+                const age = today.getFullYear() - birthDate.getFullYear();
+                const monthDiff = today.getMonth() - birthDate.getMonth();
+                
+                if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+                    age--;
+                }
+                
+                document.getElementById('ageResult').innerHTML = `You are ${age} years old`;
+            }
+        }
+
+        // Discount Calculator
+        function calculateDiscount() {
+            const originalPrice = parseFloat(document.getElementById('originalPrice').value);
+            const discountPercent = parseFloat(document.getElementById('discountPercent').value);
+            
+            if (originalPrice && discountPercent) {
+                const discountAmount = originalPrice * (discountPercent / 100);
+                const finalPrice = originalPrice - discountAmount;
+                
+                document.getElementById('discountResult').innerHTML = `
+                    <div>Discount: $${discountAmount.toFixed(2)}</div>
+                    <div>Final Price: $${finalPrice.toFixed(2)}</div>
+                `;
+            }
+        }
+
+        // Interest Calculator
+        function calculateInterest() {
+            const principal = parseFloat(document.getElementById('principal').value);
+            const rate = parseFloat(document.getElementById('rate').value);
+            const time = parseFloat(document.getElementById('time').value);
+            
+            if (principal && rate && time) {
+                const interest = (principal * rate * time) / 100;
+                const total = principal + interest;
+                
+                document.getElementById('interestResult').innerHTML = `
+                    <div>Interest: $${interest.toFixed(2)}</div>
+                    <div>Total Amount: $${total.toFixed(2)}</div>
+                `;
+            }
+        }
+
+        // Fuel Calculator
+        function calculateFuel() {
+            const distance = parseFloat(document.getElementById('distance').value);
+            const efficiency = parseFloat(document.getElementById('efficiency').value);
+            const fuelPrice = parseFloat(document.getElementById('fuelPrice').value);
+            
+            if (distance && efficiency && fuelPrice) {
+                const fuelNeeded = distance / efficiency;
+                const totalCost = fuelNeeded * fuelPrice;
+                
+                document.getElementById('fuelResult').innerHTML = `
+                    <div>Fuel Needed: ${fuelNeeded.toFixed(2)} liters</div>
+                    <div>Total Cost: $${totalCost.toFixed(2)}</div>
+                `;
+            }
+        }
+
+        // Mileage Calculator
+        function calculateMileage() {
+            const distanceTraveled = parseFloat(document.getElementById('distanceTraveled').value);
+            const fuelConsumed = parseFloat(document.getElementById('fuelConsumed').value);
+            
+            if (distanceTraveled && fuelConsumed) {
+                const mileage = distanceTraveled / fuelConsumed;
+                
+                document.getElementById('mileageResult').innerHTML = `
+                    <div>Mileage: ${mileage.toFixed(2)} km/l</div>
+                `;
+            }
+        }
+
+        // Chart Generator
+        function generateChart() {
+            const data = document.getElementById('chartData').value.split(',').map(num => parseFloat(num.trim())).filter(num => !isNaN(num));
+            const canvas = document.getElementById('lineChart');
+            const ctx = canvas.getContext('2d');
+            
+            if (data.length === 0) return;
+            
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Set up chart dimensions
+            const padding = 40;
+            const chartWidth = canvas.width - 2 * padding;
+            const chartHeight = canvas.height - 2 * padding;
+            
+            const maxValue = Math.max(...data);
+            const minValue = Math.min(...data);
+            const range = maxValue - minValue || 1;
+            
+            // Draw axes
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(padding, padding);
+            ctx.lineTo(padding, canvas.height - padding);
+            ctx.lineTo(canvas.width - padding, canvas.height - padding);
+            ctx.stroke();
+            
+            // Draw data points and lines
+            ctx.strokeStyle = '#667eea';
+            ctx.fillStyle = '#667eea';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            
+            for (let i = 0; i < data.length; i++) {
+                const x = padding + (i / (data.length - 1)) * chartWidth;
+                const y = canvas.height - padding - ((data[i] - minValue) / range) * chartHeight;
+                
+                if (i === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+                
+                // Draw point
+                ctx.fillRect(x - 3, y - 3, 6, 6);
+            }
+            
+            ctx.stroke();
+        }
+
+        // Flashlight
+        function toggleFlashlight() {
+            const bulb = document.getElementById('flashlightBulb');
+            const btn = document.getElementById('flashlightBtn');
+            
+            flashlightOn = !flashlightOn;
+            
+            if (flashlightOn) {
+                bulb.className = 'w-32 h-32 rounded-full bg-yellow-300 mx-auto mb-6 flex items-center justify-center text-4xl shadow-lg shadow-yellow-300/50';
+                btn.textContent = 'Turn Off';
+                btn.className = 'bg-gray-500 hover:bg-gray-600 text-white px-8 py-4 rounded-lg font-semibold text-xl';
+                document.body.style.backgroundColor = '#f0f0f0';
+            } else {
+                bulb.className = 'w-32 h-32 rounded-full bg-gray-600 mx-auto mb-6 flex items-center justify-center text-4xl';
+                btn.textContent = 'Turn On';
+                btn.className = 'bg-yellow-500 hover:bg-yellow-600 text-white px-8 py-4 rounded-lg font-semibold text-xl';
+                document.body.style.backgroundColor = '';
+            }
+        }
+
+        // QR Scanner
+        function processQR() {
+            const input = document.getElementById('qrInput').value;
+            const result = document.getElementById('qrResult');
+            
+            if (input.trim()) {
+                result.innerHTML = `
+                    <div class="mt-4 p-4 bg-green-500/20 rounded-lg">
+                        <div class="text-green-300 font-bold">QR Code Processed:</div>
+                        <div class="text-white">${input}</div>
+                    </div>
+                `;
+            }
+        }
+
+        // Voice Recorder
+        function startRecording() {
+            document.getElementById('recordingStatus').textContent = 'Recording... (Demo)';
+        }
+
+        function stopRecording() {
+            document.getElementById('recordingStatus').textContent = 'Recording stopped';
+        }
+
+        // Dictionary
+        function lookupWord() {
+            const word = document.getElementById('wordInput').value.toLowerCase();
+            const definitions = {
+                'hello': 'A greeting used when meeting someone',
+                'computer': 'An electronic device for storing and processing data',
+                'javascript': 'A programming language used for web development',
+                'tool': 'A device or implement used to carry out a particular function'
+            };
+            
+            const definition = definitions[word] || 'Definition not found in demo dictionary';
+            document.getElementById('wordDefinition').innerHTML = `
+                <div class="text-left">
+                    <div class="font-bold text-lg mb-2">${word}</div>
+                    <div>${definition}</div>
+                </div>
+            `;
+        }
+
+        // Translator
+        function translateText() {
+            const text = document.getElementById('translateInput').value;
+            const fromLang = document.getElementById('fromLang').value;
+            const toLang = document.getElementById('toLang').value;
+            
+            // Simple demo translations
+            const translations = {
+                'hello': { es: 'hola', fr: 'bonjour', de: 'hallo' },
+                'goodbye': { es: 'adiós', fr: 'au revoir', de: 'auf wiedersehen' },
+                'thank you': { es: 'gracias', fr: 'merci', de: 'danke' }
+            };
+            
+            const translated = translations[text.toLowerCase()]?.[toLang] || `[Demo translation of "${text}" to ${toLang}]`;
+            
+            document.getElementById('translationResult').innerHTML = `
+                <div class="text-left">
+                    <div class="font-bold mb-2">Translation:</div>
+                    <div>${translated}</div>
+                </div>
+            `;
+        }
+
+        // Notes
+        function saveNote() {
+            const note = document.getElementById('noteInput').value;
+            if (note.trim()) {
+                const savedNotes = document.getElementById('savedNotes');
+                const timestamp = new Date().toLocaleString();
+                
+                savedNotes.innerHTML += `
+                    <div class="border-b border-gray-300 pb-2 mb-2">
+                        <div class="text-sm text-gray-500">${timestamp}</div>
+                        <div>${note}</div>
+                    </div>
+                `;
+                
+                document.getElementById('noteInput').value = '';
+            }
+        }
+
+        function clearNotes() {
+            document.getElementById('savedNotes').innerHTML = '<div class="text-gray-500 text-center">Your saved notes will appear here</div>';
+            document.getElementById('noteInput').value = '';
+        }
+
+        // QR Generator
+        function generateQR() {
+            const text = document.getElementById('qrText').value;
+            if (!text.trim()) {
+                alert('Please enter text or URL');
+                return;
+            }
+
+            const qrDisplay = document.getElementById('qrDisplay');
+            qrDisplay.innerHTML = `
+                <div class="text-center">
+                    <div class="inline-block p-4 bg-white border-2 border-gray-300 rounded-lg">
+                        <svg width="150" height="150" viewBox="0 0 150 150">
+                            <rect width="150" height="150" fill="white"/>
+                            <text x="75" y="75" text-anchor="middle" font-size="8" fill="black">QR: ${text.substring(0, 20)}${text.length > 20 ? '...' : ''}</text>
+                            <rect x="10" y="10" width="30" height="30" fill="black"/>
+                            <rect x="110" y="10" width="30" height="30" fill="black"/>
+                            <rect x="10" y="110" width="30" height="30" fill="black"/>
+                            <rect x="15" y="15" width="20" height="20" fill="white"/>
+                            <rect x="115" y="15" width="20" height="20" fill="white"/>
+                            <rect x="15" y="115" width="20" height="20" fill="white"/>
+                        </svg>
+                    </div>
+                    <p class="mt-2 text-sm text-gray-600">Demo QR Code for: ${text.substring(0, 30)}${text.length > 30 ? '...' : ''}</p>
+                </div>
+            `;
+        }
+
+        // Noise Level Monitor
+        function startNoiseMonitoring() {
+            // Simulate noise level monitoring
+            setInterval(() => {
+                const noiseLevel = Math.floor(Math.random() * 100) + 20;
+                document.getElementById('noiseLevel').textContent = `${noiseLevel} dB`;
+                document.getElementById('noiseBar').style.width = `${noiseLevel}%`;
+                
+                if (noiseLevel > 80) {
+                    document.getElementById('noiseBar').className = 'bg-red-500 h-4 rounded-full transition-all duration-300';
+                } else if (noiseLevel > 60) {
+                    document.getElementById('noiseBar').className = 'bg-yellow-500 h-4 rounded-full transition-all duration-300';
+                } else {
+                    document.getElementById('noiseBar').className = 'bg-green-500 h-4 rounded-full transition-all duration-300';
+                }
+            }, 1000);
+        }
+
+        // Light Meter
+        function measureLight() {
+            const lightLevel = Math.floor(Math.random() * 1000) + 100;
+            document.getElementById('lightLevel').textContent = `${lightLevel} lux`;
+            document.getElementById('lightBar').style.width = `${Math.min(lightLevel / 10, 100)}%`;
+        }
+
+        // Color Blender
+        function updateBlend() {
+            const color1 = document.getElementById('color1').value;
+            const color2 = document.getElementById('color2').value;
+            const ratio = parseInt(document.getElementById('blendSlider').value);
+            
+            document.getElementById('blendRatio').textContent = `${ratio}%`;
+            
+            // Convert hex to RGB
+            const rgb1 = hexToRgb(color1);
+            const rgb2 = hexToRgb(color2);
+            
+            // Blend colors
+            const blendedR = Math.round(rgb1.r * (ratio / 100) + rgb2.r * (1 - ratio / 100));
+            const blendedG = Math.round(rgb1.g * (ratio / 100) + rgb2.g * (1 - ratio / 100));
+            const blendedB = Math.round(rgb1.b * (ratio / 100) + rgb2.b * (1 - ratio / 100));
+            
+            const blendedHex = rgbToHex(blendedR, blendedG, blendedB);
+            
+            document.getElementById('blendedColor').style.backgroundColor = blendedHex;
+            document.getElementById('blendedHex').textContent = blendedHex;
+        }
+
+        function hexToRgb(hex) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? {
+                r: parseInt(result[1], 16),
+                g: parseInt(result[2], 16),
+                b: parseInt(result[3], 16)
+            } : null;
+        }
+
+        function rgbToHex(r, g, b) {
+            return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+        }
+
+        // OCR Scanner
+        function processOCR() {
+            const input = document.getElementById('ocrInput').value;
+            document.getElementById('ocrResult').innerHTML = `
+                <div class="text-left">
+                    <div class="font-bold mb-2">Processed Text:</div>
+                    <div>${input}</div>
+                    <div class="text-sm text-gray-500 mt-2">Character count: ${input.length}</div>
+                </div>
+            `;
+        }
+
+        // Text to Image
+        function generateTextImage() {
+            const text = document.getElementById('imageText').value;
+            const fontSize = document.getElementById('fontSize').value;
+            const textColor = document.getElementById('textColor').value;
+            const canvas = document.getElementById('textCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            canvas.width = 400;
+            canvas.height = 200;
+            
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.fillStyle = textColor;
+            ctx.font = `${fontSize}px Arial`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            
+            const lines = text.split('\n');
+            const lineHeight = parseInt(fontSize) * 1.2;
+            const startY = canvas.height / 2 - (lines.length - 1) * lineHeight / 2;
+            
+            lines.forEach((line, index) => {
+                ctx.fillText(line, canvas.width / 2, startY + index * lineHeight);
+            });
+        }
+
+        // Text to Speech
+        function speakText() {
+            const text = document.getElementById('speechText').value;
+            const rate = document.getElementById('speechRate').value;
+            const pitch = document.getElementById('speechPitch').value;
+            
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = rate;
+                utterance.pitch = pitch;
+                speechSynthesis.speak(utterance);
+            } else {
+                alert('Text-to-speech not supported in this browser');
+            }
+        }
+
+        function stopSpeaking() {
+            if ('speechSynthesis' in window) {
+                speechSynthesis.cancel();
+            }
+        }
+
+        // Password Generator
+        function updateLength() {
+            const length = document.getElementById('passwordLength').value;
+            document.getElementById('lengthValue').textContent = length;
+        }
+
+        function generatePassword() {
+            const length = parseInt(document.getElementById('passwordLength').value);
+            const includeUppercase = document.getElementById('includeUppercase').checked;
+            const includeLowercase = document.getElementById('includeLowercase').checked;
+            const includeNumbers = document.getElementById('includeNumbers').checked;
+            const includeSymbols = document.getElementById('includeSymbols').checked;
+
+            let charset = '';
+            if (includeUppercase) charset += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            if (includeLowercase) charset += 'abcdefghijklmnopqrstuvwxyz';
+            if (includeNumbers) charset += '0123456789';
+            if (includeSymbols) charset += '!@#$%^&*()_+-=[]{}|;:,.<>?';
+
+            if (charset === '') {
+                alert('Please select at least one character type');
+                return;
+            }
+
+            let password = '';
+            for (let i = 0; i < length; i++) {
+                password += charset.charAt(Math.floor(Math.random() * charset.length));
+            }
+
+            document.getElementById('generatedPassword').value = password;
+        }
+
+        function copyPassword() {
+            const password = document.getElementById('generatedPassword').value;
+            if (password) {
+                navigator.clipboard.writeText(password).then(() => {
+                    alert('Password copied to clipboard!');
+                });
+            }
+        }
+
+        // Morse Code
+        const morseCode = {
+            'A': '.-', 'B': '-...', 'C': '-.-.', 'D': '-..', 'E': '.', 'F': '..-.',
+            'G': '--.', 'H': '....', 'I': '..', 'J': '.---', 'K': '-.-', 'L': '.-..',
+            'M': '--', 'N': '-.', 'O': '---', 'P': '.--.', 'Q': '--.-', 'R': '.-.',
+            'S': '...', 'T': '-', 'U': '..-', 'V': '...-', 'W': '.--', 'X': '-..-',
+            'Y': '-.--', 'Z': '--..', '0': '-----', '1': '.----', '2': '..---',
+            '3': '...--', '4': '....-', '5': '.....', '6': '-....', '7': '--...',
+            '8': '---..', '9': '----.', ' ': '/'
+        };
+
+        function textToMorse() {
+            const text = document.getElementById('morseInput').value.toUpperCase();
+            const morse = text.split('').map(char => morseCode[char] || char).join(' ');
+            document.getElementById('morseOutput').value = morse;
+        }
+
+        function morseToText() {
+            const morse = document.getElementById('morseInput').value;
+            const reverseMorse = Object.fromEntries(Object.entries(morseCode).map(([k, v]) => [v, k]));
+            const text = morse.split(' ').map(code => reverseMorse[code] || code).join('');
+            document.getElementById('morseOutput').value = text;
+        }
+
+        // Binary Converter
+        function textToBinary() {
+            const text = document.getElementById('binaryInput').value;
+            const binary = text.split('').map(char => char.charCodeAt(0).toString(2).padStart(8, '0')).join(' ');
+            document.getElementById('binaryOutput').value = binary;
+        }
+
+        function binaryToText() {
+            const binary = document.getElementById('binaryInput').value;
+            const text = binary.split(' ').map(bin => String.fromCharCode(parseInt(bin, 2))).join('');
+            document.getElementById('binaryOutput').value = text;
+        }
+
+        // Video to Audio Converter
+        function convertVideoToAudio() {
+            const fileInput = document.getElementById('videoFile');
+            if (fileInput.files.length > 0) {
+                document.getElementById('audioResult').innerHTML = `
+                    <div class="text-green-300">
+                        <div class="text-lg font-bold mb-2">Conversion Complete (Demo)</div>
+                        <div>File: ${fileInput.files[0].name}</div>
+                        <div class="text-sm mt-2">In a real implementation, this would extract audio from the video file.</div>
+                    </div>
+                `;
+            } else {
+                alert('Please select a video file first');
+            }
+        }
+
+        // Color Picker
+        function updateColorValues() {
+            const color = document.getElementById('colorPickerInput').value;
+            
+            document.getElementById('hexValue').value = color.toUpperCase();
+            
+            const r = parseInt(color.substr(1, 2), 16);
+            const g = parseInt(color.substr(3, 2), 16);
+            const b = parseInt(color.substr(5, 2), 16);
+            document.getElementById('rgbValue').value = `rgb(${r}, ${g}, ${b})`;
+            
+            const hsl = rgbToHsl(r, g, b);
+            document.getElementById('hslValue').value = `hsl(${hsl[0]}, ${hsl[1]}%, ${hsl[2]}%)`;
+        }
+
+        function rgbToHsl(r, g, b) {
+            r /= 255; g /= 255; b /= 255;
+            const max = Math.max(r, g, b), min = Math.min(r, g, b);
+            let h, s, l = (max + min) / 2;
+
+            if (max === min) {
+                h = s = 0;
+            } else {
+                const d = max - min;
+                s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+                switch (max) {
+                    case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+                    case g: h = (b - r) / d + 2; break;
+                    case b: h = (r - g) / d + 4; break;
+                }
+                h /= 6;
+            }
+
+            return [Math.round(h * 360), Math.round(s * 100), Math.round(l * 100)];
+        }
+
+        function copyColorValue() {
+            const hexValue = document.getElementById('hexValue').value;
+            navigator.clipboard.writeText(hexValue).then(() => {
+                alert('Color value copied to clipboard!');
+            });
+        }
+
+        // PDF Maker
+        function generatePDF() {
+            const title = document.getElementById('pdfTitle').value;
+            const content = document.getElementById('pdfContent').value;
+            
+            if (title && content) {
+                // Create a simple PDF-like content
+                const pdfContent = `
+                    <div style="font-family: Arial; padding: 20px; background: white; color: black; border: 1px solid #ccc;">
+                        <h1 style="text-align: center; margin-bottom: 20px;">${title}</h1>
+                        <div style="line-height: 1.6;">${content.replace(/\n/g, '<br>')}</div>
+                        <div style="margin-top: 20px; text-align: center; font-size: 12px; color: #666;">
+                            Generated on ${new Date().toLocaleDateString()}
+                        </div>
+                    </div>
+                `;
+                
+                const blob = new Blob([pdfContent], { type: 'text/html' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${title || 'document'}.html`;
+                a.click();
+                URL.revokeObjectURL(url);
+                
+                document.getElementById('pdfResult').innerHTML = `
+                    <div class="text-green-300">
+                        <div class="text-lg font-bold mb-2">PDF Generated Successfully!</div>
+                        <div>Title: ${title}</div>
+                        <div class="text-sm mt-2">Document downloaded as HTML file.</div>
+                    </div>
+                `;
+            } else {
+                alert('Please enter both title and content');
+            }
+        }
+
+        // Image Compressor
+        function updateQuality() {
+            const quality = document.getElementById('compressionQuality').value;
+            document.getElementById('qualityValue').textContent = `${quality}%`;
+        }
+
+        function compressImage() {
+            const fileInput = document.getElementById('imageFile');
+            if (fileInput.files.length === 0) {
+                alert('Please select an image first');
+                return;
+            }
+
+            const file = fileInput.files[0];
+            const canvas = document.getElementById('compressedCanvas');
+            const ctx = canvas.getContext('2d');
+            const img = new Image();
+
+            img.onload = function() {
+                const quality = document.getElementById('compressionQuality').value / 100;
+                
+                // Calculate new dimensions (compress by reducing size)
+                const maxWidth = 800;
+                const maxHeight = 600;
+                let { width, height } = img;
+                
+                if (width > maxWidth) {
+                    height = (height * maxWidth) / width;
+                    width = maxWidth;
+                }
+                if (height > maxHeight) {
+                    width = (width * maxHeight) / height;
+                    height = maxHeight;
+                }
+
+                canvas.width = width;
+                canvas.height = height;
+                
+                ctx.drawImage(img, 0, 0, width, height);
+                
+                // Convert to blob with quality setting
+                canvas.toBlob(function(blob) {
+                    const originalSize = (file.size / 1024).toFixed(2);
+                    const compressedSize = (blob.size / 1024).toFixed(2);
+                    const savings = (((file.size - blob.size) / file.size) * 100).toFixed(1);
+                    
+                    document.getElementById('compressionResult').innerHTML = `
+                        <canvas id="compressedCanvas" class="max-w-full rounded-lg"></canvas>
+                        <div class="text-white mt-4">
+                            <div>Original: ${originalSize} KB</div>
+                            <div>Compressed: ${compressedSize} KB</div>
+                            <div>Savings: ${savings}%</div>
+                        </div>
+                    `;
+                }, 'image/jpeg', quality);
+            };
+
+            img.src = URL.createObjectURL(file);
+        }
+
+        // Color Replace
+        function replaceImageColor() {
+            const fileInput = document.getElementById('colorReplaceImage');
+            if (fileInput.files.length === 0) {
+                alert('Please select an image first');
+                return;
+            }
+
+            const file = fileInput.files[0];
+            const canvas = document.getElementById('colorReplaceCanvas');
+            const ctx = canvas.getContext('2d');
+            const img = new Image();
+
+            img.onload = function() {
+                canvas.width = img.width;
+                canvas.height = img.height;
+                ctx.drawImage(img, 0, 0);
+
+                const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const data = imageData.data;
+
+                const targetColor = hexToRgb(document.getElementById('targetColor').value);
+                const replaceColor = hexToRgb(document.getElementById('replaceColor').value);
+
+                // Simple color replacement (with tolerance)
+                const tolerance = 50;
+                for (let i = 0; i < data.length; i += 4) {
+                    const r = data[i];
+                    const g = data[i + 1];
+                    const b = data[i + 2];
+
+                    const distance = Math.sqrt(
+                        Math.pow(r - targetColor.r, 2) +
+                        Math.pow(g - targetColor.g, 2) +
+                        Math.pow(b - targetColor.b, 2)
+                    );
+
+                    if (distance < tolerance) {
+                        data[i] = replaceColor.r;
+                        data[i + 1] = replaceColor.g;
+                        data[i + 2] = replaceColor.b;
+                    }
+                }
+
+                ctx.putImageData(imageData, 0, 0);
+            };
+
+            img.src = URL.createObjectURL(file);
+        }
+
+        // Background Remover
+        function removeBackground() {
+            const fileInput = document.getElementById('bgRemoveImage');
+            if (fileInput.files.length === 0) {
+                alert('Please select an image first');
+                return;
+            }
+
+            const file = fileInput.files[0];
+            const canvas = document.getElementById('bgRemoveCanvas');
+            const ctx = canvas.getContext('2d');
+            const img = new Image();
+
+            img.onload = function() {
+                canvas.width = img.width;
+                canvas.height = img.height;
+                ctx.drawImage(img, 0, 0);
+
+                const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const data = imageData.data;
+
+                // Simple background removal (remove white/light colors)
+                for (let i = 0; i < data.length; i += 4) {
+                    const r = data[i];
+                    const g = data[i + 1];
+                    const b = data[i + 2];
+
+                    // If pixel is close to white, make it transparent
+                    if (r > 200 && g > 200 && b > 200) {
+                        data[i + 3] = 0; // Set alpha to 0 (transparent)
+                    }
+                }
+
+                ctx.putImageData(imageData, 0, 0);
+            };
+
+            img.src = URL.createObjectURL(file);
+        }
+
+        // Tic Tac Toe Game
+        function makeMove(index) {
+            if (ticTacToeBoard[index] === '' && gameActive) {
+                ticTacToeBoard[index] = currentPlayer;
+                document.getElementById(`cell${index}`).textContent = currentPlayer;
+                
+                if (checkWinner()) {
+                    document.getElementById('gameStatus').textContent = `Player ${currentPlayer} wins!`;
+                    gameActive = false;
+                } else if (ticTacToeBoard.every(cell => cell !== '')) {
+                    document.getElementById('gameStatus').textContent = "It's a tie!";
+                    gameActive = false;
+                } else {
+                    currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+                    document.getElementById('gameStatus').textContent = `Player ${currentPlayer}'s turn`;
+                }
+            }
+        }
+
+        function checkWinner() {
+            const winPatterns = [
+                [0, 1, 2], [3, 4, 5], [6, 7, 8], // Rows
+                [0, 3, 6], [1, 4, 7], [2, 5, 8], // Columns
+                [0, 4, 8], [2, 4, 6] // Diagonals
+            ];
+
+            return winPatterns.some(pattern => {
+                const [a, b, c] = pattern;
+                return ticTacToeBoard[a] && ticTacToeBoard[a] === ticTacToeBoard[b] && ticTacToeBoard[a] === ticTacToeBoard[c];
+            });
+        }
+
+        function resetTicTacToe() {
+            ticTacToeBoard = ['', '', '', '', '', '', '', '', ''];
+            currentPlayer = 'X';
+            gameActive = true;
+            document.getElementById('gameStatus').textContent = "Player X's turn";
+            
+            for (let i = 0; i < 9; i++) {
+                document.getElementById(`cell${i}`).textContent = '';
+            }
+        }
+
+        // Tower Block Game
+        function dropBlock() {
+            const movingBlock = document.getElementById('movingBlock');
+            const towerBlocks = document.getElementById('towerBlocks');
+            
+            // Stop the moving animation
+            movingBlock.classList.remove('moving-block');
+            
+            // Add block to tower
+            const newBlock = document.createElement('div');
+            newBlock.className = 'tower-block bg-blue-500';
+            newBlock.style.bottom = `${towerBlocks.children.length * 22}px`;
+            towerBlocks.appendChild(newBlock);
+            
+            towerScore++;
+            document.getElementById('towerScore').textContent = towerScore;
+            
+            // Reset moving block
+            setTimeout(() => {
+                movingBlock.classList.add('moving-block');
+            }, 100);
+        }
+
+        function resetTower() {
+            document.getElementById('towerBlocks').innerHTML = '';
+            towerScore = 0;
+            document.getElementById('towerScore').textContent = towerScore;
+        }
+
+        // Cricket Game
+        function playCricket(runs) {
+            const computerRuns = Math.floor(Math.random() * 6) + 1;
+            
+            if (runs === computerRuns) {
+                document.getElementById('cricketStatus').textContent = `Out! You both scored ${runs}`;
+                setTimeout(() => {
+                    alert(`Game Over! Final Score - You: ${playerCricketScore}, Computer: ${computerCricketScore}`);
+                }, 500);
+            } else {
+                playerCricketScore += runs;
+                computerCricketScore += computerRuns;
+                document.getElementById('playerScore').textContent = playerCricketScore;
+                document.getElementById('computerScore').textContent = computerCricketScore;
+                document.getElementById('cricketStatus').textContent = `You: ${runs}, Computer: ${computerRuns}`;
+            }
+        }
+
+        function resetCricket() {
+            playerCricketScore = 0;
+            computerCricketScore = 0;
+            document.getElementById('playerScore').textContent = '0';
+            document.getElementById('computerScore').textContent = '0';
+            document.getElementById('cricketStatus').textContent = 'Choose your shot!';
+        }
+
+        // Coin Toss
+        function flipCoin() {
+            const coin = document.getElementById('coin');
+            const result = document.getElementById('coinResult');
+            
+            coin.style.transform = 'rotateY(1800deg)';
+            result.textContent = 'Flipping...';
+            
+            setTimeout(() => {
+                const isHeads = Math.random() < 0.5;
+                result.textContent = isHeads ? 'Heads!' : 'Tails!';
+                coin.textContent = isHeads ? '👑' : '🪙';
+                coin.style.transform = 'rotateY(0deg)';
+            }, 1000);
+        }
+
+        // Dice Roll
+        function rollDice() {
+            const dice1 = document.getElementById('dice1');
+            const dice2 = document.getElementById('dice2');
+            const total = document.getElementById('diceTotal');
+            
+            // Animate rolling
+            let rollCount = 0;
+            const rollInterval = setInterval(() => {
+                const val1 = Math.floor(Math.random() * 6) + 1;
+                const val2 = Math.floor(Math.random() * 6) + 1;
+                dice1.textContent = val1;
+                dice2.textContent = val2;
+                rollCount++;
+                
+                if (rollCount > 10) {
+                    clearInterval(rollInterval);
+                    total.textContent = val1 + val2;
+                }
+            }, 100);
+        }
+
+        // Math Game
+        function newMathQuestion() {
+            const num1 = Math.floor(Math.random() * 20) + 1;
+            const num2 = Math.floor(Math.random() * 20) + 1;
+            const operations = ['+', '-', '*'];
+            const operation = operations[Math.floor(Math.random() * operations.length)];
+            
+            let answer;
+            switch(operation) {
+                case '+': answer = num1 + num2; break;
+                case '-': answer = num1 - num2; break;
+                case '*': answer = num1 * num2; break;
+            }
+            
+            currentMathAnswer = answer;
+            document.getElementById('mathQuestion').textContent = `${num1} ${operation} ${num2} = ?`;
+            document.getElementById('mathAnswer').value = '';
+            document.getElementById('mathFeedback').textContent = '';
+        }
+
+        function checkMathAnswer() {
+            const userAnswer = parseInt(document.getElementById('mathAnswer').value);
+            const feedback = document.getElementById('mathFeedback');
+            
+            if (userAnswer === currentMathAnswer) {
+                mathScore++;
+                feedback.textContent = '✅ Correct!';
+                feedback.className = 'text-green-300';
+                document.getElementById('mathScore').textContent = mathScore;
+                setTimeout(newMathQuestion, 1500);
+            } else {
+                feedback.textContent = `❌ Wrong! The answer is ${currentMathAnswer}`;
+                feedback.className = 'text-red-300';
+            }
+        }
+
+        // Tug of War
+        function tugLeft() {
+            tugPosition -= 10;
+            updateTugRope();
+        }
+
+        function tugRight() {
+            tugPosition += 10;
+            updateTugRope();
+        }
+
+        function updateTugRope() {
+            const rope = document.getElementById('tugRope');
+            const position = Math.max(-50, Math.min(50, tugPosition));
+            rope.style.left = `${50 + position}%`;
+            document.getElementById('tugPosition').textContent = position;
+            
+            const winner = document.getElementById('tugWinner');
+            if (position <= -50) {
+                winner.textContent = '🎉 Left team wins!';
+                winner.className = 'text-blue-300 font-bold';
+            } else if (position >= 50) {
+                winner.textContent = '🎉 Right team wins!';
+                winner.className = 'text-red-300 font-bold';
+            } else {
+                winner.textContent = '';
+            }
+        }
+
+        function resetTug() {
+            tugPosition = 0;
+            updateTugRope();
+        }
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            // Start with datetime category
+            showCategory('datetime');
+            
+            // Update clocks every second
+            setInterval(updateClocks, 1000);
+            updateClocks();
+            
+            // Initialize color picker
+            setTimeout(() => {
+                if (document.getElementById('colorPickerInput')) {
+                    updateColorValues();
+                }
+            }, 100);
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97c39e39103bcbcd',t:'MTc1NzM4ODc0Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
